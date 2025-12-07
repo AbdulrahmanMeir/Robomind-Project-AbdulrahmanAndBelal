@@ -34,10 +34,10 @@ class KnowledgeBase:
             >>> kb.tell("Free(2,3)")
         """
         # TODO: Implement
-        self.facts.add(fact)
-        print(f"Added fact: {fact}")
+        self.facts.add(fact) # This is used to add a fact to the knowledge base
+        print(f"Added fact: {fact}") # confirmation message
     
-    def add_rule(self, premises: List[str], conclusion: str):
+    def add_rule(self, premises: List[str], conclusion: str): # premises is a list of strings
         """
         Add an inference rule.
         
@@ -50,10 +50,10 @@ class KnowledgeBase:
             This means: If Safe(X) AND Free(X) then CanMove(X)
         """
         # TODO: Implement
-        self.rules.append((premises, conclusion))
-        print(f"Added rule: {' AND '.join(premises)} → {conclusion}")
+        self.rules.append((premises, conclusion)) # This is used to add a rule to the knowledge base(append)
+        print(f"Added rule: {' AND '.join(premises)} → {conclusion}") # confirmation message
     
-    def ask(self, query: str) -> bool:
+    def ask(self, query: str) -> bool: # Used to ask if a fact is in the knowledge base 
         """
         Check if a query can be inferred from the knowledge base.
         
@@ -67,11 +67,10 @@ class KnowledgeBase:
             >>> kb.ask("Safe(2,3)")
             True
         """
-        # TODO: Implement proper inference
-        # For now, just check if it's in facts
+        self.infer() # To ensure all possible inferences are made before asking
         return query in self.facts
     
-    def infer(self):
+    def infer(self): # This is used to infer new facts from existing facts and rules
         """
         Apply forward chaining to derive new facts from rules.
         
@@ -88,10 +87,16 @@ class KnowledgeBase:
             >>> kb.ask("CanMove(2,3)")
             True
         """
-        # TODO: Implement forward chaining
-        raise NotImplementedError("Forward chaining not implemented yet!")
-    
-    def __str__(self) -> str:
+        newlyADded = True # We are using a flag to check if new facts are added
+        while newlyADded: # While new facts are being added
+            newlyADded = False # Set to false at the start of each iteration to check if new facts are added
+            for premises, conclusion in self.rules: # For each rule in the knowledge base we check if all premises are satisfied
+                if all(premise in self.facts for premise in premises): # If all premises are satisfied then we add the conclusion to the facts
+                    if conclusion not in self.facts: # We use this to check if the conclusion is already in the facts
+                        self.facts.add(conclusion) # conclusion is added to the facts here
+                        print(f"Inferred new fact: {conclusion}") # confirmation message
+                        newlyADded = True # Set the flag to true to indicate that a new fact has been added
+    def __str__(self) -> str: # This method is used to print the knowledge base facts and rules
         """String representation of KB."""
         return f"KB with {len(self.facts)} facts and {len(self.rules)} rules"
 

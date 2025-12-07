@@ -41,13 +41,13 @@ def bayes_update(prior: float, likelihood: float, evidence: float) -> float:
         >>> posterior = bayes_update(P_H, P_E_given_H, P_E)
         >>> print(f"Updated belief: {posterior:.2f}")  # ~0.79 (79%)
     """
-    # TODO: Implement Bayes' rule
-    #
+    if evidence == 0:
+        return prior #because you told us to watch out for division by zero
+    posterior = (likelihood * prior) / evidence # this is the formula you gave us
+    return posterior # this is to return the result
     # Formula: posterior = (likelihood * prior) / evidence
-    #
     # Watch out for division by zero!
     
-    raise NotImplementedError("Bayes' rule not implemented yet!")
 
 
 def compute_evidence(prior: float, likelihood_h: float, likelihood_not_h: float) -> float:
@@ -68,13 +68,14 @@ def compute_evidence(prior: float, likelihood_h: float, likelihood_not_h: float)
         >>> P_E = compute_evidence(0.3, 0.9, 0.1)
         >>> print(f"P(evidence) = {P_E:.3f}")  # 0.34
     """
-    # TODO: Implement law of total probability
-    raise NotImplementedError("Evidence computation not implemented yet!")
+    pnoth = 1 - prior #this is to calculate P(not H)
+    evidence = (likelihood_h * prior) + (likelihood_not_h * pnoth) # this the formula for the evidence 
+    return evidence 
 
 
 def update_belief_map(belief_map: Dict[Tuple[int, int], float],
                       sensor_reading: bool,
-                      sensor_accuracy: float = 0.9) -> Dict[Tuple[int, int], float]:
+                      sensor_accuracy: float = 0.9) -> Dict[Tuple[int, int], float]: 
     """
     Update entire grid belief map based on sensor reading.
     
@@ -105,8 +106,22 @@ def update_belief_map(belief_map: Dict[Tuple[int, int], float],
     #   3. Compute evidence (total probability)
     #   4. Apply Bayes' rule to get posterior
     #   5. Store updated belief
+    updated_beliefs: Dict[Tuple[int, int], float] = {} # This is to store the updated beliefs
+    for cell, prior in belief_map.items(): # used to loop through each cell in the belief map
+        if sensor_reading:  # sensor detects obstacle
+            likelihoodH = sensor_accuracy # this line to show if sensor detects obstacle
+            likelihoodNotH = 1 - sensor_accuracy # this line to show if sensor does not detect obstacle 
+        else:  # sensor detects no obstacle
+            likelihoodH = 1 - sensor_accuracy # this line to show if sensor does not detect obstacle
+            likelihoodNotH = sensor_accuracy # this line to show if sensor detects obstacle
+        evidence = compute_evidence(prior, likelihoodH, likelihoodNotH) # this line is to compute the evidence
+        if evidence == 0: # to avoid division by zero
+            posterior = prior # if evidence is zero we just keep the prior
+        else:
+            posterior = bayes_update(prior, likelihoodH, evidence) # this line is to compute the posterior using bayes update function
+        updated_beliefs[cell] = posterior # to store the updated belief in the dictionary
+    return updated_beliefs # return the updated belief map
     
-    raise NotImplementedError("Belief map update not implemented yet!")
 
 
 def sensor_model(actual_state: bool, sensor_accuracy: float = 0.9) -> Tuple[float, float]:
@@ -128,7 +143,7 @@ def sensor_model(actual_state: bool, sensor_accuracy: float = 0.9) -> Tuple[floa
     if actual_state:  # obstacle exists
         return sensor_accuracy, 1 - sensor_accuracy
     else:  # no obstacle
-        return 1 - sensor_accuracy, sensor_accuracy
+        return 1 - sensor_accuracy, sensor_accuracy 
 
 
 # ============================================================================

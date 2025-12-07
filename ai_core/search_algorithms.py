@@ -10,7 +10,7 @@ TODO: Implement the following search algorithms:
 This is the CORE of Phase 1 (Week 1-2)
 """
 
-from typing import Tuple, List, Optional
+from typing import Tuple, List, Optional 
 from collections import deque
 import heapq
 
@@ -52,35 +52,33 @@ def bfs(env, start: Tuple[int, int], goal: Tuple[int, int]) -> Tuple[Optional[Li
     # - Reconstruct path by following parent pointers backwards
     
     # Your code here:
-    
-    raise NotImplementedError("BFS not implemented yet - this is your task!")
-    
-    # Example structure (delete this and implement properly):
-    """
-    queue = deque([start])
-    visited = {start}
-    parent = {start: None}
-    expanded = 0
-    
-    while queue:
-        current = queue.popleft()
-        expanded += 1
+    # This code to initialize queue with the start position
+    queue = deque([start])   # This is the frontier for BFS
+    visited = {start}        # We wrote this to set the start as visited
+    parent = {start: None}   # This means parent[node] = prevoius node
+    expanded = 0             # To count how many nodes we expanded(counter)
+    while queue: # This is the BFS loop  -> while there are nodes to explore
+        current = queue.popleft() # To get the next ndoe from the queue using fifo
+        expanded += 1 # To expand the count of expanded nodes
         
-        if current == goal:
+        if current == goal: # To check if we reached the goal
             # Reconstruct path
-            path = []
+            path = reconstruct_path(parent, start, goal)
+            
             # ... your code to build path from parent pointers ...
             cost = len(path) - 1  # BFS cost is number of steps
-            return path, cost, expanded
+            return path, cost, expanded 
         
-        for neighbor in env.get_neighbors(current):
-            if neighbor not in visited:
-                visited.add(neighbor)
-                parent[neighbor] = current
-                queue.append(neighbor)
+        for neighbor in env.get_neighbors(current): # To get the Valid neighbors Cells
+            if neighbor not in visited: # To check if the neighbor is not visited
+                visited.add(neighbor) # To mark the neighbor as visited 
+                parent[neighbor] = current # To set the parent pointer
+                queue.append(neighbor) # To add the neighbor to frontier queue
     
-    return None, float('inf'), expanded  # No path found
-    """
+    return None, float('inf'), expanded  # No path found 
+    
+    
+    
 
 
 def ucs(env, start: Tuple[int, int], goal: Tuple[int, int]) -> Tuple[Optional[List], float, int]:
@@ -119,42 +117,40 @@ def ucs(env, start: Tuple[int, int], goal: Tuple[int, int]) -> Tuple[Optional[Li
     # - Only return when goal is EXPANDED (popped from heap)
     
     # Your code here:
+
+    frontier = [(0, start)]  # (current cost, position)
+    explored = set() # To make a set of expanded nodes
+    cost_so_far = {start: 0} # To track the best cost to reach each node
+    parent = {start: None} # To track parent pointers for path reconstruction
+    expanded = 0 # To count How many nodes we expanded(counter)
     
-    raise NotImplementedError("UCS not implemented yet - this is your task!")
-    
-    # Example structure (delete and implement properly):
-    """
-    frontier = [(0, start)]  # (cost, position)
-    explored = set()
-    cost_so_far = {start: 0}
-    parent = {start: None}
-    expanded = 0
-    
-    while frontier:
-        current_cost, current = heapq.heappop(frontier)
+    while frontier: # UCS loop  -> while there are nodes to explore
+        current_cost, current = heapq.heappop(frontier) # To get the lowest cost node
         
-        if current in explored:
+        if current in explored: # We need this to avoid expanding the same node again (skip it)
             continue
         
-        explored.add(current)
-        expanded += 1
+        explored.add(current) # To mark the current node as expanded 
+        expanded += 1 # To expand the count of expanded nodes
         
-        if current == goal:
+        if current == goal: # To check if we reached the goal
             # Reconstruct path
-            # ... your code ...
-            return path, current_cost, expanded
+            path = reconstruct_path(parent, start, goal) # To build path using parent pointers
+            return path, current_cost, expanded 
         
-        for neighbor in env.get_neighbors(current):
-            new_cost = current_cost + env.get_cost(current, neighbor)
+        for neighbor in env.get_neighbors(current): # To get valid neighbors
+            new_cost = current_cost + env.get_cost(current, neighbor) # Needed to calculate new cost
             
-            if neighbor not in explored:
-                if neighbor not in cost_so_far or new_cost < cost_so_far[neighbor]:
-                    cost_so_far[neighbor] = new_cost
-                    parent[neighbor] = current
-                    heapq.heappush(frontier, (new_cost, neighbor))
+            if neighbor not in explored: # To check if the neighbor is not expanded to avoid cycles
+                if neighbor not in cost_so_far or new_cost < cost_so_far[neighbor]: # To check if we found a better path
+                    cost_so_far[neighbor] = new_cost # If the condition is true we update the cost
+                    parent[neighbor] = current # Update parent pointer
+                    heapq.heappush(frontier, (new_cost, neighbor)) # Add neighbor to frontier with new cost
     
     return None, float('inf'), expanded
-    """
+    
+    
+    
 
 
 def astar(env, start: Tuple[int, int], goal: Tuple[int, int], 
@@ -199,55 +195,53 @@ def astar(env, start: Tuple[int, int], goal: Tuple[int, int],
     # - When reconstructing path, return actual g(goal), not f(goal)
     
     # Your code here:
-    
-    raise NotImplementedError("A* not implemented yet - this is your task!")
-    
-    # Example structure (delete and implement properly):
-    """
-    # Choose heuristic function
+
+     # Choose heuristic function
     if heuristic == 'manhattan':
-        h = lambda pos: env.manhattan_distance(pos, goal)
+        h = lambda pos: env.manhattan_distance(pos, goal) # To calculate manhattan distance
     elif heuristic == 'euclidean':
-        h = lambda pos: env.euclidean_distance(pos, goal)
+        h = lambda pos: env.euclidean_distance(pos, goal) # To calculate euclidean distance
     else:
-        raise ValueError(f"Unknown heuristic: {heuristic}")
+        raise ValueError(f"Unknown heuristic: {heuristic}") # This act like guard clause for invalid heuristic input
     
     # A* uses f(n) = g(n) + h(n) as priority
-    g_score = {start: 0}
-    f_score = {start: h(start)}
-    frontier = [(f_score[start], start)]  # (f_score, position)
-    explored = set()
-    parent = {start: None}
-    expanded = 0
+    g_score = {start: 0} # To track actual cost from start to each node
+    f_score = {start: h(start)} # To track f(n) = g(n) + h(n)
+    frontier = [(f_score[start], start)]  # (f_score, position) 
+    explored = set() # To make a set of expanded nodes
+    parent = {start: None} # This used to reconstruct path
+    expanded = 0 # To count How many nodes we expanded(counter)
     
-    while frontier:
-        current_f, current = heapq.heappop(frontier)
+    while frontier: # A* loop -> while there are nodes to explore
+        current_f, current = heapq.heappop(frontier) # To get the node with lowest f(n)
         
-        if current in explored:
+        if current in explored: # We need this to avoid expanding the same node again (skip it)
             continue
         
-        explored.add(current)
-        expanded += 1
+        explored.add(current) # To mark the current node as expanded
+        expanded += 1 # To expand the count of expanded nodes
         
         if current == goal:
             # Reconstruct path and return ACTUAL cost (g_score), not f_score
-            # ... your code ...
+            path = reconstruct_path(parent, start, goal) # To build path using parent pointers
             return path, g_score[current], expanded
         
-        for neighbor in env.get_neighbors(current):
-            if neighbor in explored:
+        for neighbor in env.get_neighbors(current): # To get valid neighbors cells 
+            if neighbor in explored: # To avoid cycles
                 continue
             
-            tentative_g = g_score[current] + env.get_cost(current, neighbor)
+            tentative_g = g_score[current] + env.get_cost(current, neighbor) # To calculate tentative g(n)
             
-            if neighbor not in g_score or tentative_g < g_score[neighbor]:
-                g_score[neighbor] = tentative_g
-                f_score[neighbor] = tentative_g + h(neighbor)
-                parent[neighbor] = current
-                heapq.heappush(frontier, (f_score[neighbor], neighbor))
+            if neighbor not in g_score or tentative_g < g_score[neighbor]: # To check if we found a better path
+                g_score[neighbor] = tentative_g # We used this to update g(n)
+                f_score[neighbor] = tentative_g + h(neighbor) # We used this to update f(n)
+                parent[neighbor] = current # We used this to update parent pointer
+                heapq.heappush(frontier, (f_score[neighbor], neighbor)) # Needed to add neighbor to queue (frontier) with f(n) value
     
-    return None, float('inf'), expanded
-    """
+    return None, float('inf'), expanded  # No path found 
+    
+    
+    
 
 
 def reconstruct_path(parent: dict, start: Tuple[int, int], goal: Tuple[int, int]) -> List[Tuple[int, int]]:
@@ -270,8 +264,15 @@ def reconstruct_path(parent: dict, start: Tuple[int, int], goal: Tuple[int, int]
     # TODO: Implement path reconstruction
     #
     # Hint: Follow parent pointers backwards from goal to start, then reverse
-    
-    raise NotImplementedError("Path reconstruction not implemented yet!")
+    path: List[Tuple[int, int]] = [] # To hold the reconstructed path
+    if goal not in parent: # To check if goal is reachable
+        return path
+    current = goal # Start from goal
+    while current is not None: # To Stop when we reach the start
+        path.append(current) # To add current node to path
+        current = parent[current] # Used to move to parent node
+    path.reverse() # Needed to reverse the path to get from start to goal
+    return path
 
 
 # ============================================================================
